@@ -51,14 +51,22 @@ header p {
 }
 
 .character {
-  min-height: 180px;
+  height: 280px;
   border-radius: 12px;
   background: linear-gradient(145deg, #49266d, #151326);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 90px;
+  overflow: hidden;
   margin-bottom: 15px;
+  border: 1px solid #a45bff;
+}
+
+.character img {
+  width: 85%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 h2 {
