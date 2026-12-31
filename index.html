@@ -728,24 +728,22 @@ function finishOpeningStory() {
 
 // Explore a Rift
 function visitRift() {
+
+  if (!firstRiftAppeared) {
+
+    document.getElementById("riftMessage").textContent =
+      "No Rift has appeared yet. Spend some time with Aria first.";
+
+    return;
+  }
+
   setAriaExpression("surprised");
 
-  if (!riftDiscovered) {
-    gainAffection(5);
-    riftDiscovered = true;
+  document.getElementById("riftMessage").textContent =
+    "The first Rift is waiting to be explored.";
 
-    document.getElementById("riftMessage").textContent =
-      "A mysterious purple portal has appeared! You gained 5 affection.";
-
-    document.getElementById("dialogue").textContent =
-      '"Whoa! Did you see that? A new Rift just appeared! I am glad we discovered it together."';
-  } else {
-    document.getElementById("riftMessage").textContent =
-      "You have already discovered this Rift. Perhaps another adventure awaits!";
-
-    document.getElementById("dialogue").textContent =
-      '"Back for another adventure? I like your enthusiasm!"';
-  }
+  document.getElementById("dialogue").textContent =
+    '"Ready, partner? Whatever awaits us, we will discover it together."';
 }
 
 // Start Rift Memory
