@@ -172,6 +172,54 @@ footer {
   </section>
 
   <section class="panel">
+    <h2>Relationship with Aria</h2>
+
+    <div class="stats">
+      <span id="relationshipLevel">Strangers</span>
+      <span id="relationshipPoints">0 / 100</span>
+    </div>
+
+    <div style="background:#100d1d;
+                height:12px;
+                border-radius:10px;
+                overflow:hidden;
+                margin-top:12px;">
+      <div id="affectionBar"
+           style="width:0%;
+                  height:100%;
+                  background:linear-gradient(90deg,#a45bff,#ff80d5);
+                  transition:width 0.3s;">
+      </div>
+    </div>
+
+    <p id="relationshipMessage">
+      Aria is just getting to know you.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Activities with Aria</h2>
+    <p>Spend time together and strengthen your bond.</p>
+
+    <h3>🌌 Rift Memory</h3>
+    <p>Remember the symbols and repeat their sequence!</p>
+
+    <button onclick="startRiftMemory()">
+      Play Rift Memory
+    </button>
+
+    <p id="minigameMessage">
+      Ready for a challenge?
+    </p>
+
+    <div id="memoryButtons" style="display:none;">
+      <button onclick="memoryGuess('🌙')">🌙 Moon</button>
+      <button onclick="memoryGuess('⭐')">⭐ Star</button>
+      <button onclick="memoryGuess('💎')">💎 Crystal</button>
+    </div>
+  </section>
+
+  <section class="panel">
     <h2>Dimensional Hub</h2>
     <p>New worlds are waiting to be discovered.</p>
     <button onclick="visitRift()">Explore a Rift</button>
