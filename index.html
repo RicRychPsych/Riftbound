@@ -1,4 +1,4 @@
-
+successfully downloaded text file (SHA: 16fcb73e222301cd0ac807410edca07646b1e20f)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -664,31 +664,21 @@ function showGettingToKnowYou() {
 
   } else if (openingChoice === 3) {
 
-    if (personality === "daring") {
+    setAriaExpression("blushing");
 
-      setAriaExpression("teasing");
-
-      dialogue.textContent =
-        '"You certainly know how to make an impression. I wonder if you can keep that confidence up."';
-
-    } else if (personality === "confident") {
-
-      setAriaExpression("blushing");
-
-      dialogue.textContent =
-        '"You know, I was expecting an ordinary introduction. You have made that rather difficult."';
-
-    } else {
-
-      setAriaExpression("blushing");
-
-      dialogue.textContent =
-        '"You caught me a little off guard there... I suppose I should have expected that."';
-    }
+    dialogue.textContent =
+      '"You certainly know how to make an impression. I wonder if you are always this charming."';
   }
 
+  dialogue.textContent +=
+    ' "Anyway... I suppose we should get to know each other a little better."';
+
   document.getElementById("choices").innerHTML =
-    '<button onclick="continueStory()">Continue</button>';
+    '<button onclick="chooseGettingToKnowYou(1)">Ask about her journey.</button>' +
+    '<button onclick="chooseGettingToKnowYou(2)">Give her a sincere compliment.</button>' +
+    '<button onclick="chooseGettingToKnowYou(3)">Tease her playfully.</button>';
+
+  storyStage = "gettingToKnowYouChoice";
 }
 
 
