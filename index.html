@@ -835,9 +835,11 @@ function continueStory() {
 
     showGettingToKnowYou();
 
-    storyStage = "gettingToKnowYou";
+  } else if (storyStage === "afterGettingToKnowYou") {
 
-  } else if (storyStage === "gettingToKnowYou") {
+    showPersonalReveal();
+
+  } else if (storyStage === "afterPersonalMoment") {
 
     startRomanceEvent();
 
