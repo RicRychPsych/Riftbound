@@ -391,44 +391,96 @@ function gainAffection(amount) {
 
 // Dialogue choices
 function choose(choice) {
+
   const dialogue = document.getElementById("dialogue");
 
-  if (choice === 1) {
-    if (!rewardedChoices.has(1)) {
+  // Only record each opening choice once.
+  if (!rewardedChoices.has(choice)) {
+
+    if (choice === 1) {
       gainAffection(5);
-      rewardedChoices.add(1);
+
+      recordAriaInteraction(
+        "affection",
+        "first_meeting_friendly",
+        "The player responded warmly when we first met."
+      );
     }
+
+    if (choice === 2) {
+      gainAffection(1);
+
+      recordAriaInteraction(
+        "hesitation",
+        "first_meeting_hesitant",
+        "The player seemed hesitant during our first conversation."
+      );
+    }
+
+    if (choice === 3) {
+      gainAffection(10);
+
+      recordAriaInteraction(
+        "flirting",
+        "first_meeting_flirt",
+        "The player flirted with me during our first meeting."
+      );
+    }
+
+    rewardedChoices.add(choice);
+  }
+
+  // Read Aria's current personality.
+  const personality = getAriaPersonality();
+
+  // Choose her reaction based on her personality.
+  if (choice === 1) {
 
     setAriaExpression("happy");
 
-    dialogue.textContent =
-      '"Likewise! I have a feeling we will get along wonderfully."';
-  }
-
-  if (choice === 2) {
-    if (!rewardedChoices.has(2)) {
-      gainAffection(1);
-      rewardedChoices.add(2);
+    if (personality === "daring") {
+      dialogue.textContent =
+        '"Well, aren’t you charming? I think I’m going to like having you around."';
+    } else if (personality === "confident") {
+      dialogue.textContent =
+        '"Likewise! Though I have a feeling you might become rather special to me."';
+    } else {
+      dialogue.textContent =
+        '"Likewise! I have a feeling we will get along wonderfully."';
     }
+
+  } else if (choice === 2) {
 
     setAriaExpression("bored");
 
-    dialogue.textContent =
-      '"Oh? I just told you I am Aria! Were you not listening?"';
-  }
-
-  if (choice === 3) {
-    if (!rewardedChoices.has(3)) {
-      gainAffection(10);
-      rewardedChoices.add(3);
+    if (personality === "gentle") {
+      dialogue.textContent =
+        '"It’s alright. I know meeting someone new can be a little overwhelming."';
+    } else if (personality === "cautious") {
+      dialogue.textContent =
+        '"Hehe, taking your time, are you? That’s alright. I can be patient."';
+    } else {
+      dialogue.textContent =
+        '"Oh? I just told you I was Aria! Were you not listening?"';
     }
+
+  } else if (choice === 3) {
 
     setAriaExpression("blushing");
 
-    dialogue.textContent =
-      '"Really? Well... I am glad you came. Maybe we can spend some time together."';
+    if (personality === "daring") {
+      dialogue.textContent =
+        '"Already trying to charm me? Careful, darling. I might just return the favour."';
+    } else if (personality === "confident") {
+      dialogue.textContent =
+        '"Oh? Someone’s confident! I have to admit, I rather like that."';
+    } else {
+      dialogue.textContent =
+        '"Really? Well... I’m glad you came. Maybe we can spend some time together."';
+    }
   }
 
+  // Continue the conversation.
   document.getElementById("choices").innerHTML =
     '<button onclick="continueStory()">Continue conversation</button>';
 }
