@@ -237,6 +237,95 @@ let affection = 0;
 let riftDiscovered = false;
 let rewardedChoices = new Set();
 
+// ==========================================
+// ARIA'S PERSONALITY GRADIENT SYSTEM
+// ==========================================
+
+// Romantic confidence is separate from affection.
+// 0 represents Aria's naturally flirty personality.
+let romanticConfidence = 0;
+
+// Tracks the player's interaction habits.
+let interactionPatterns = {
+  flirting: 0,
+  teasing: 0,
+  compliments: 0,
+  affection: 0,
+  hesitation: 0,
+  rejection: 0
+};
+
+// Aria's important personal memories.
+let ariaMemories = [];
+
+// Prevents the same story event being remembered twice.
+let recordedMemoryIds = new Set();
+
+// How much each interaction influences Aria.
+const personalityInfluence = {
+  flirting: 8,
+  teasing: 5,
+  compliments: 4,
+  affection: 5,
+  hesitation: -2,
+  rejection: -8
+};
+
+// Record an interaction and its memory.
+function recordAriaInteraction(type, memoryId, detail) {
+
+  // Ignore unknown interaction types.
+  if (!(type in personalityInfluence)) {
+    return;
+  }
+
+  // Record the player's behaviour.
+  interactionPatterns[type]++;
+
+  // Adjust Aria's romantic confidence.
+  romanticConfidence += personalityInfluence[type];
+
+  // Keep the gradient within its limits.
+  romanticConfidence = Math.max(
+    -100,
+    Math.min(100, romanticConfidence)
+  );
+
+  // Save each important memory only once.
+  if (!recordedMemoryIds.has(memoryId)) {
+
+    recordedMemoryIds.add(memoryId);
+
+    ariaMemories.push({
+      id: memoryId,
+      type: type,
+      detail: detail
+    });
+  }
+}
+
+// Determine Aria's current personality.
+function getAriaPersonality() {
+
+  if (romanticConfidence >= 60) {
+    return "daring";
+  }
+
+  if (romanticConfidence >= 30) {
+    return "confident";
+  }
+
+  if (romanticConfidence >= -9) {
+    return "flirty";
+  }
+
+  if (romanticConfidence >= -29) {
+    return "cautious";
+  }
+
+  return "gentle";
+}
+
 // Rift Memory minigame variables
 let memorySequence = [];
 let memoryIndex = 0;
