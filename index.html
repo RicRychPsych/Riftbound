@@ -187,24 +187,45 @@ footer {
 <script>
 let affection = 0;
 
-function choose(choice) {
+function setAriaExpression(expression) {
+  const ariaImage = document.getElementById("ariaImage");
 
+  const expressions = {
+    happy: "assets/images/happy.png",
+    blushing: "assets/images/blushing.png",
+    teasing: "assets/images/teasing.png",
+    surprised: "assets/images/surprised.png",
+    bored: "assets/images/bored.png"
+  };
+
+  if (expressions[expression]) {
+    ariaImage.src = expressions[expression];
+  }
+}
+
+function choose(choice) {
   const dialogue = document.getElementById("dialogue");
 
   if (choice === 1) {
     affection += 5;
+    setAriaExpression("happy");
+
     dialogue.textContent =
       '"Likewise! I have a feeling we will get along wonderfully."';
   }
 
   if (choice === 2) {
     affection += 1;
+    setAriaExpression("bored");
+
     dialogue.textContent =
-      '"I am Aria, a traveler between dimensions. It is a long story!"';
+      '"Oh? I just told you I am Aria! Were you not listening?"';
   }
 
   if (choice === 3) {
     affection += 10;
+    setAriaExpression("blushing");
+
     dialogue.textContent =
       '"Really? Well... I am glad you came. Maybe we can spend some time together."';
   }
@@ -217,6 +238,8 @@ function choose(choice) {
 }
 
 function continueStory() {
+  setAriaExpression("teasing");
+
   document.getElementById("dialogue").textContent =
     '"There is so much I want to show you. Shall we explore together?"';
 
@@ -226,8 +249,13 @@ function continueStory() {
 }
 
 function visitRift() {
+  setAriaExpression("surprised");
+
   document.getElementById("riftMessage").textContent =
     "A mysterious purple portal has appeared! More adventures coming soon.";
+
+  document.getElementById("dialogue").textContent =
+    '"Whoa! Did you see that? A new Rift just appeared!"';
 }
 </script>
 
