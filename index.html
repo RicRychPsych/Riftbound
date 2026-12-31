@@ -404,112 +404,326 @@ function gainAffection(amount) {
   updateRelationship();
 }
 
-// Dialogue choices
+// ==========================================
+// STORY: FIRST MEETING
+// ==========================================
+
 function choose(choice) {
 
-  const dialogue = document.getElementById("dialogue");
+  if (storyStage !== "opening") return;
 
-  // Only record each opening choice once.
-  if (!rewardedChoices.has(choice)) {
+  openingChoice = choice;
 
-    if (choice === 1) {
-      gainAffection(5);
-
-      recordAriaInteraction(
-        "affection",
-        "first_meeting_friendly",
-        "The player responded warmly when we first met."
-      );
-    }
-
-    if (choice === 2) {
-      gainAffection(1);
-
-      recordAriaInteraction(
-        "hesitation",
-        "first_meeting_hesitant",
-        "The player seemed hesitant during our first conversation."
-      );
-    }
-
-    if (choice === 3) {
-      gainAffection(10);
-
-      recordAriaInteraction(
-        "flirting",
-        "first_meeting_flirt",
-        "The player flirted with me during our first meeting."
-      );
-    }
-
-    rewardedChoices.add(choice);
-  }
-
-  // Read Aria's current personality.
-  const personality = getAriaPersonality();
-
-  // Choose her reaction based on her personality.
   if (choice === 1) {
+
+    gainAffection(5);
+
+    recordAriaInteraction(
+      "affection",
+      "first_meeting_friendly",
+      "The player responded warmly when we first met."
+    );
 
     setAriaExpression("happy");
 
-    if (personality === "daring") {
-      dialogue.textContent =
-        '"Well, aren’t you charming? I think I’m going to like having you around."';
-    } else if (personality === "confident") {
-      dialogue.textContent =
-        '"Likewise! Though I have a feeling you might become rather special to me."';
-    } else {
-      dialogue.textContent =
-        '"Likewise! I have a feeling we will get along wonderfully."';
-    }
+    document.getElementById("dialogue").textContent =
+      '"It is lovely to meet you! I have a feeling we will get along."';
 
   } else if (choice === 2) {
 
-    setAriaExpression("bored");
+    gainAffection(1);
 
-    if (personality === "gentle") {
-      dialogue.textContent =
-        '"It’s alright. I know meeting someone new can be a little overwhelming."';
-    } else if (personality === "cautious") {
-      dialogue.textContent =
-        '"Hehe, taking your time, are you? That’s alright. I can be patient."';
-    } else {
-      dialogue.textContent =
-        '"Oh? I just told you I was Aria! Were you not listening?"';
-    }
+    recordAriaInteraction(
+      "hesitation",
+      "first_meeting_hesitant",
+      "The player seemed a little hesitant when we first met."
+    );
+
+    setAriaExpression("teasing");
+
+    document.getElementById("dialogue").textContent =
+      '"Oh? A little shy, are we? Don’t worry, I don’t bite... usually."';
 
   } else if (choice === 3) {
 
+    gainAffection(10);
+
+    recordAriaInteraction(
+      "flirting",
+      "first_meeting_flirt",
+      "The player flirted with me during our first meeting."
+    );
+
     setAriaExpression("blushing");
 
-    if (personality === "daring") {
+    document.getElementById("dialogue").textContent =
+      '"Well, aren’t you forward? I like that. Perhaps this meeting will be more interesting than I expected."';
+  }
+
+  storyStage = "afterOpening";
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="continueStory()">Continue</button>';
+}
+
+
+// ==========================================
+// STORY: PERSONALIZED CONVERSATION
+// ==========================================
+
+function showGettingToKnowYou() {
+
+  const personality = getAriaPersonality();
+  const dialogue = document.getElementById("dialogue");
+
+  if (openingChoice === 1) {
+
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"You seem rather kind. I appreciate that. It has been a while since I met someone so welcoming."';
+
+  } else if (openingChoice === 2) {
+
+    if (personality === "gentle" ||
+        personality === "cautious") {
+
+      setAriaExpression("happy");
+
       dialogue.textContent =
-        '"Already trying to charm me? Careful, darling. I might just return the favour."';
-    } else if (personality === "confident") {
-      dialogue.textContent =
-        '"Oh? Someone’s confident! I have to admit, I rather like that."';
+        '"There is no need to rush. We can get to know each other at your own pace."';
+
     } else {
+
+      setAriaExpression("teasing");
+
       dialogue.textContent =
-        '"Really? Well... I’m glad you came. Maybe we can spend some time together."';
+        '"Still a little quiet? Hehe. I wonder what it takes to get you talking."';
+    }
+
+  } else if (openingChoice === 3) {
+
+    if (personality === "daring") {
+
+      setAriaExpression("teasing");
+
+      dialogue.textContent =
+        '"You certainly know how to make an impression. I wonder if you can keep that confidence up."';
+
+    } else if (personality === "confident") {
+
+      setAriaExpression("blushing");
+
+      dialogue.textContent =
+        '"You know, I was expecting an ordinary introduction. You have made that rather difficult."';
+
+    } else {
+
+      setAriaExpression("blushing");
+
+      dialogue.textContent =
+        '"You caught me a little off guard there... I suppose I should have expected that."';
     }
   }
 
-  // Continue the conversation.
   document.getElementById("choices").innerHTML =
-    '<button onclick="continueStory()">Continue conversation</button>';
+    '<button onclick="continueStory()">Continue</button>';
 }
 
-// Continue conversation
-function continueStory() {
-  setAriaExpression("teasing");
 
-  document.getElementById("dialogue").textContent =
-    '"There is so much I want to show you. Shall we explore together?"';
+// ==========================================
+// STORY: PERSONALITY-BASED ROMANCE EVENT
+// ==========================================
+
+function startRomanceEvent() {
+
+  const personality = getAriaPersonality();
+  const dialogue = document.getElementById("dialogue");
+
+  if (personality === "gentle") {
+
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"It is strange... I usually keep my distance from strangers. But I feel comfortable around you. I hope that is alright."';
+
+  } else if (personality === "cautious") {
+
+    setAriaExpression("blushing");
+
+    dialogue.textContent =
+      '"You know... I was going to say something a little sweet. Now I am wondering if I should be embarrassed about it."';
+
+  } else if (personality === "flirty") {
+
+    setAriaExpression("teasing");
+
+    dialogue.textContent =
+      '"I have to admit, I am enjoying your company. Careful, though. I might start looking forward to seeing you."';
+
+  } else if (personality === "confident") {
+
+    setAriaExpression("blushing");
+
+    dialogue.textContent =
+      '"Come a little closer. There is something I wanted to tell you... I think you are becoming quite special to me."';
+
+  } else {
+
+    setAriaExpression("teasing");
+
+    dialogue.textContent =
+      '"You know, darling, I was planning to play it cool today. Then you came along and ruined my plans."';
+  }
 
   document.getElementById("choices").innerHTML =
-    '<button onclick="choose(1)">Absolutely!</button>' +
-    '<button onclick="choose(2)">Tell me more first.</button>';
+    '<button onclick="chooseRomance(1)">Tell her you feel the same.</button>' +
+    '<button onclick="chooseRomance(2)">Tease her affectionately.</button>' +
+    '<button onclick="chooseRomance(3)">Respond shyly.</button>';
+
+  storyStage = "romanceChoice";
+}
+
+
+// ==========================================
+// STORY: PLAYER'S ROMANCE RESPONSE
+// ==========================================
+
+function chooseRomance(choice) {
+
+  if (storyStage !== "romanceChoice") return;
+
+  romanceChoice = choice;
+
+  if (choice === 1) {
+
+    gainAffection(5);
+
+    recordAriaInteraction(
+      "affection",
+      "first_romance_reciprocated",
+      "The player returned Aria's affectionate feelings."
+    );
+
+    setAriaExpression("blushing");
+
+    document.getElementById("dialogue").textContent =
+      '"Really...? I am glad. I was hoping you might say that."';
+
+  } else if (choice === 2) {
+
+    gainAffection(3);
+
+    recordAriaInteraction(
+      "teasing",
+      "first_romance_teasing",
+      "The player playfully teased Aria during their first romantic moment."
+    );
+
+    setAriaExpression("teasing");
+
+    document.getElementById("dialogue").textContent =
+      '"Oh, so you are going to tease me about it? Very well. I will remember that."';
+
+  } else {
+
+    recordAriaInteraction(
+      "hesitation",
+      "first_romance_shy",
+      "The player became shy during Aria's first romantic moment."
+    );
+
+    setAriaExpression("happy");
+
+    document.getElementById("dialogue").textContent =
+      '"Hehe. It is alright. I think your shy side is rather adorable."';
+  }
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="continueStory()">Continue</button>';
+
+  storyStage = "afterRomance";
+}
+
+
+// ==========================================
+// STORY: FIRST RIFT APPEARS
+// ==========================================
+
+function revealFirstRift() {
+
+  if (firstRiftAppeared) return;
+
+  firstRiftAppeared = true;
+  riftDiscovered = true;
+
+  gainAffection(5);
+
+  setAriaExpression("surprised");
+
+  document.getElementById("riftMessage").textContent =
+    "A mysterious purple Rift has appeared!";
+
+  document.getElementById("dialogue").textContent =
+    '"Wait... do you see that? Something is opening in the air!"';
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="continueStory()">What is that?</button>';
+
+  storyStage = "riftAppeared";
+}
+
+
+// ==========================================
+// STORY: CONVERSATION PROGRESSION
+// ==========================================
+
+function continueStory() {
+
+  if (storyStage === "afterOpening") {
+
+    showGettingToKnowYou();
+
+    storyStage = "gettingToKnowYou";
+
+  } else if (storyStage === "gettingToKnowYou") {
+
+    startRomanceEvent();
+
+  } else if (storyStage === "afterRomance") {
+
+    revealFirstRift();
+
+  } else if (storyStage === "riftAppeared") {
+
+    setAriaExpression("surprised");
+
+    document.getElementById("dialogue").textContent =
+      '"I have never seen anything quite like this... Whatever is on the other side, I have a feeling our lives are about to get a lot more interesting."';
+
+    document.getElementById("choices").innerHTML =
+      '<button onclick="finishOpeningStory()">Stay with Aria</button>';
+
+    storyStage = "riftConversation";
+  }
+}
+
+
+// ==========================================
+// STORY: OPENING ARC CONVERGENCE
+// ==========================================
+
+function finishOpeningStory() {
+
+  storyStage = "complete";
+
+  setAriaExpression("happy");
+
+  document.getElementById("dialogue").textContent =
+    '"Well, partner... shall we find out what awaits us?"';
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="visitRift()">Explore the Rift</button>';
 }
 
 // Explore a Rift
