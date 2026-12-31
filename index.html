@@ -234,7 +234,15 @@ footer {
 
 <script>
 let affection = 0;
+let riftDiscovered = false;
+let rewardedChoices = new Set();
 
+// Rift Memory minigame variables
+let memorySequence = [];
+let memoryIndex = 0;
+let memoryPlaying = false;
+
+// Aria's expressions
 function setAriaExpression(expression) {
   const ariaImage = document.getElementById("ariaImage");
 
@@ -251,11 +259,57 @@ function setAriaExpression(expression) {
   }
 }
 
+// Update relationship display
+function updateRelationship() {
+  affection = Math.min(100, affection);
+
+  document.getElementById("affection").textContent =
+    "Affection: " + affection;
+
+  document.getElementById("relationshipPoints").textContent =
+    affection + " / 100";
+
+  document.getElementById("affectionBar").style.width =
+    affection + "%";
+
+  let level = "Strangers";
+  let message = "Aria is just getting to know you.";
+
+  if (affection >= 20) {
+    level = "Acquaintances";
+    message = "Aria is becoming more comfortable around you.";
+  }
+
+  if (affection >= 50) {
+    level = "Close Friends";
+    message = "Aria trusts you and genuinely enjoys your company.";
+  }
+
+  if (affection >= 80) {
+    level = "Romantic Interest";
+    message = "Aria's feelings for you are becoming something special...";
+  }
+
+  document.getElementById("relationshipLevel").textContent = level;
+  document.getElementById("relationshipMessage").textContent = message;
+}
+
+// Give affection
+function gainAffection(amount) {
+  affection = Math.min(100, affection + amount);
+  updateRelationship();
+}
+
+// Dialogue choices
 function choose(choice) {
   const dialogue = document.getElementById("dialogue");
 
   if (choice === 1) {
-    affection += 5;
+    if (!rewardedChoices.has(1)) {
+      gainAffection(5);
+      rewardedChoices.add(1);
+    }
+
     setAriaExpression("happy");
 
     dialogue.textContent =
@@ -263,7 +317,11 @@ function choose(choice) {
   }
 
   if (choice === 2) {
-    affection += 1;
+    if (!rewardedChoices.has(2)) {
+      gainAffection(1);
+      rewardedChoices.add(2);
+    }
+
     setAriaExpression("bored");
 
     dialogue.textContent =
@@ -271,20 +329,22 @@ function choose(choice) {
   }
 
   if (choice === 3) {
-    affection += 10;
+    if (!rewardedChoices.has(3)) {
+      gainAffection(10);
+      rewardedChoices.add(3);
+    }
+
     setAriaExpression("blushing");
 
     dialogue.textContent =
       '"Really? Well... I am glad you came. Maybe we can spend some time together."';
   }
 
-  document.getElementById("affection").textContent =
-    "Affection: " + affection;
-
   document.getElementById("choices").innerHTML =
     '<button onclick="continueStory()">Continue conversation</button>';
 }
 
+// Continue conversation
 function continueStory() {
   setAriaExpression("teasing");
 
@@ -296,15 +356,106 @@ function continueStory() {
     '<button onclick="choose(2)">Tell me more first.</button>';
 }
 
+// Explore a Rift
 function visitRift() {
   setAriaExpression("surprised");
 
-  document.getElementById("riftMessage").textContent =
-    "A mysterious purple portal has appeared! More adventures coming soon.";
+  if (!riftDiscovered) {
+    gainAffection(5);
+    riftDiscovered = true;
 
-  document.getElementById("dialogue").textContent =
-    '"Whoa! Did you see that? A new Rift just appeared!"';
+    document.getElementById("riftMessage").textContent =
+      "A mysterious purple portal has appeared! You gained 5 affection.";
+
+    document.getElementById("dialogue").textContent =
+      '"Whoa! Did you see that? A new Rift just appeared! I am glad we discovered it together."';
+  } else {
+    document.getElementById("riftMessage").textContent =
+      "You have already discovered this Rift. Perhaps another adventure awaits!";
+
+    document.getElementById("dialogue").textContent =
+      '"Back for another adventure? I like your enthusiasm!"';
+  }
 }
+
+// Start Rift Memory
+function startRiftMemory() {
+  if (memoryPlaying) {
+    return;
+  }
+
+  const symbols = ["🌙", "⭐", "💎"];
+
+  memorySequence = [];
+
+  for (let i = 0; i < 3; i++) {
+    const randomIndex = Math.floor(Math.random() * symbols.length);
+    memorySequence.push(symbols[randomIndex]);
+  }
+
+  memoryIndex = 0;
+  memoryPlaying = true;
+
+  document.getElementById("memoryButtons").style.display = "none";
+
+  document.getElementById("minigameMessage").textContent =
+    "Memorize this sequence: " + memorySequence.join(" ");
+
+  setAriaExpression("happy");
+
+  setTimeout(function() {
+    document.getElementById("minigameMessage").textContent =
+      "Your turn! Repeat the symbols in the correct order.";
+
+    document.getElementById("memoryButtons").style.display = "block";
+  }, 2500);
+}
+
+// Check memory guesses
+function memoryGuess(symbol) {
+  if (!memoryPlaying) {
+    return;
+  }
+
+  if (symbol === memorySequence[memoryIndex]) {
+    memoryIndex++;
+
+    if (memoryIndex === memorySequence.length) {
+      memoryPlaying = false;
+
+      gainAffection(8);
+
+      setAriaExpression("blushing");
+
+      document.getElementById("minigameMessage").textContent =
+        "Perfect! You remembered every symbol! Aria is impressed. +8 Affection!";
+
+      document.getElementById("memoryButtons").style.display = "none";
+
+      document.getElementById("dialogue").textContent =
+        '"You remembered them all! I knew I could count on you. That was actually really fun!"';
+    } else {
+      document.getElementById("minigameMessage").textContent =
+        "Correct! " + (memorySequence.length - memoryIndex) +
+        " symbols remaining.";
+    }
+  } else {
+    memoryPlaying = false;
+
+    setAriaExpression("teasing");
+
+    document.getElementById("minigameMessage").textContent =
+      "Not quite! Try again. Aria believes in you!";
+
+    document.getElementById("memoryButtons").style.display = "none";
+
+    document.getElementById("dialogue").textContent =
+      '"Hehe! Almost! Shall we give it another try?"';
+  }
+}
+
+// Initialize relationship display
+updateRelationship();
 </script>
 
 </body>
