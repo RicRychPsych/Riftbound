@@ -341,6 +341,167 @@ let firstRiftAppeared = false;
 // Keeps story rewards from being repeated.
 let storyRewards = new Set();
 
+// ==========================================
+// RIFTBOUND STORY EVENT SYSTEM
+// ==========================================
+
+// Tracks events that have already happened.
+let completedStoryEvents = new Set();
+
+// Tracks important story developments.
+let storyFlags = {};
+
+// Tracks the current chapter's circumstances.
+let chapterContext = {
+  chapter: "opening",
+  mood: "curious",
+  confidenceModifier: 0
+};
+
+
+// ==========================================
+// FUTURE STORY EVENT DEFINITIONS
+// ==========================================
+
+const storyEventDefinitions = {
+
+  // A quiet romantic moment.
+  quietEvening: {
+    requiredAffection: 20,
+    minConfidence: -100,
+    maxConfidence: 100,
+    requiredMemories: [],
+    requiredFlags: []
+  },
+
+  // Aria opens up about something personal.
+  vulnerableConfession: {
+    requiredAffection: 35,
+    minConfidence: -100,
+    maxConfidence: -10,
+    requiredMemories: [
+      "player_was_patient"
+    ],
+    requiredFlags: []
+  },
+
+  // A more openly romantic encounter.
+  boldRomance: {
+    requiredAffection: 50,
+    minConfidence: 30,
+    maxConfidence: 100,
+    requiredMemories: [
+      "first_romance_reciprocated"
+    ],
+    requiredFlags: []
+  },
+
+  // A later adventure involving separation.
+  separation: {
+    requiredAffection: 25,
+    minConfidence: -100,
+    maxConfidence: 100,
+    requiredMemories: [],
+    requiredFlags: [
+      "first_rift_explored"
+    ]
+  }
+};
+
+
+// ==========================================
+// MEMORY CHECKING
+// ==========================================
+
+function hasAriaMemory(memoryId) {
+
+  return ariaMemories.some(
+    memory => memory.id === memoryId
+  );
+}
+
+
+// ==========================================
+// STORY FLAG MANAGEMENT
+// ==========================================
+
+function setStoryFlag(flag) {
+
+  storyFlags[flag] = true;
+}
+
+
+function hasStoryFlag(flag) {
+
+  return storyFlags[flag] === true;
+}
+
+
+// ==========================================
+// EVENT REQUIREMENT CHECKING
+// ==========================================
+
+function canTriggerStoryEvent(eventId) {
+
+  const event = storyEventDefinitions[eventId];
+
+  // The event must exist.
+  if (!event) return false;
+
+  // Prevent events from repeating.
+  if (completedStoryEvents.has(eventId)) {
+    return false;
+  }
+
+  // Check affection.
+  if (affection < event.requiredAffection) {
+    return false;
+  }
+
+  // Check Aria's personality confidence.
+  if (
+    romanticConfidence < event.minConfidence ||
+    romanticConfidence > event.maxConfidence
+  ) {
+    return false;
+  }
+
+  // Check required memories.
+  for (const memoryId of event.requiredMemories) {
+
+    if (!hasAriaMemory(memoryId)) {
+      return false;
+    }
+  }
+
+  // Check required story developments.
+  for (const flag of event.requiredFlags) {
+
+    if (!hasStoryFlag(flag)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+
+// ==========================================
+// MARK AN EVENT AS COMPLETED
+// ==========================================
+
+function completeStoryEvent(eventId) {
+
+  if (!storyEventDefinitions[eventId]) {
+    return false;
+  }
+
+  completedStoryEvents.add(eventId);
+
+  return true;
+}
+
+
 // Rift Memory minigame variables
 let memorySequence = [];
 let memoryIndex = 0;
