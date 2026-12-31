@@ -326,6 +326,21 @@ function getAriaPersonality() {
   return "gentle";
 }
 
+// ==========================================
+// RIFTBOUND OPENING STORY
+// ==========================================
+
+let storyStage = "opening";
+
+let openingChoice = null;
+
+let romanceChoice = null;
+
+let firstRiftAppeared = false;
+
+// Keeps story rewards from being repeated.
+let storyRewards = new Set();
+
 // Rift Memory minigame variables
 let memorySequence = [];
 let memoryIndex = 0;
