@@ -683,6 +683,188 @@ function showGettingToKnowYou() {
 
 
 // ==========================================
+// STORY: GETTING TO KNOW ARIA
+// ==========================================
+
+function chooseGettingToKnowYou(choice) {
+
+  if (storyStage !== "gettingToKnowYouChoice") return;
+
+  const dialogue = document.getElementById("dialogue");
+
+  if (choice === 1) {
+
+    gainAffection(3);
+
+    recordAriaInteraction(
+      "affection",
+      "asked_about_her_journey",
+      "The player showed genuine interest in Aria's travels."
+    );
+
+    setStoryFlag("player_showed_curiosity");
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"My journey? Oh, that is quite a story. I have travelled through worlds with skies of crystal, oceans that float above the clouds... and places where the stars simply disappear."';
+
+  } else if (choice === 2) {
+
+    gainAffection(5);
+
+    recordAriaInteraction(
+      "compliments",
+      "first_sincere_compliment",
+      "The player gave Aria a sincere compliment."
+    );
+
+    setAriaExpression("blushing");
+
+    dialogue.textContent =
+      '"Oh... that was unexpectedly sweet. You know, I could get used to hearing things like that."';
+
+  } else if (choice === 3) {
+
+    gainAffection(2);
+
+    recordAriaInteraction(
+      "teasing",
+      "first_playful_teasing",
+      "The player playfully teased Aria."
+    );
+
+    setAriaExpression("teasing");
+
+    dialogue.textContent =
+      '"Hehe. Already trying to get a reaction out of me? You might have to try a little harder than that."';
+  }
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="continueStory()">Continue talking</button>';
+
+  storyStage = "afterGettingToKnowYou";
+}
+
+
+// ==========================================
+// STORY: ARIA'S PERSONAL REVEAL
+// ==========================================
+
+function showPersonalReveal() {
+
+  const dialogue = document.getElementById("dialogue");
+  const personality = getAriaPersonality();
+
+  if (hasStoryFlag("player_showed_curiosity")) {
+
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"You really do want to know about the worlds I have visited, don\'t you? I like that. Most people only see the strange things about me... not the person behind them."';
+
+  } else if (
+    personality === "gentle" ||
+    personality === "cautious"
+  ) {
+
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"I hope you do not mind me asking something... Do you ever find it difficult to let people get close to you? I suppose I do, sometimes."';
+
+  } else if (
+    personality === "confident" ||
+    personality === "daring"
+  ) {
+
+    setAriaExpression("blushing");
+
+    dialogue.textContent =
+      '"You know, I feel like I can be myself around you. That is unusual for me... and perhaps a little dangerous."';
+
+  } else {
+
+    setAriaExpression("teasing");
+
+    dialogue.textContent =
+      '"You are rather interesting, you know that? I have a feeling there is quite a lot more to discover about you."';
+  }
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="choosePersonalReveal(1)">Listen patiently.</button>' +
+    '<button onclick="choosePersonalReveal(2)">Ask what she is hiding.</button>' +
+    '<button onclick="choosePersonalReveal(3)">Share something personal about yourself.</button>';
+
+  storyStage = "personalRevealChoice";
+}
+
+
+// ==========================================
+// STORY: PLAYER RESPONDS TO ARIA'S REVEAL
+// ==========================================
+
+function choosePersonalReveal(choice) {
+
+  if (storyStage !== "personalRevealChoice") return;
+
+  const dialogue = document.getElementById("dialogue");
+
+  if (choice === 1) {
+
+    gainAffection(5);
+
+    recordAriaInteraction(
+      "affection",
+      "player_was_patient",
+      "The player patiently listened when Aria began opening up."
+    );
+
+    setStoryFlag("player_was_patient");
+    setAriaExpression("happy");
+
+    dialogue.textContent =
+      '"Thank you for listening. Sometimes I think I have forgotten what it feels like to simply talk without worrying about what someone might think."';
+
+  } else if (choice === 2) {
+
+    gainAffection(2);
+
+    recordAriaInteraction(
+      "teasing",
+      "player_was_curious",
+      "The player playfully questioned what Aria was hiding."
+    );
+
+    setAriaExpression("teasing");
+
+    dialogue.textContent =
+      '"Oh? Already trying to uncover all my secrets? Hehe. Perhaps I will tell you... when I know you a little better."';
+
+  } else if (choice === 3) {
+
+    gainAffection(4);
+
+    recordAriaInteraction(
+      "affection",
+      "player_shared_personally",
+      "The player shared something personal with Aria."
+    );
+
+    setStoryFlag("player_shared_personally");
+    setAriaExpression("blushing");
+
+    dialogue.textContent =
+      '"Really? Thank you for telling me that. I suppose we are both learning to trust each other, then."';
+  }
+
+  document.getElementById("choices").innerHTML =
+    '<button onclick="continueStory()">Continue</button>';
+
+  storyStage = "afterPersonalMoment";
+}
+
+
+// ==========================================
 // STORY: PERSONALITY-BASED ROMANCE EVENT
 // ==========================================
 
